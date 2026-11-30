@@ -213,7 +213,7 @@ def calcular_percentuais_cpu_processos(antes, depois):
             continue
 
         percentual = (delta_cpu / intervalo) * 100.0
-        percentuais[chave] = max(0.0, min(100.0, round(float(percentual), 2)))
+        percentuais[chave] = max(0.0, round(float(percentual), 2))
 
     return percentuais
 
@@ -223,6 +223,11 @@ def leitura():
     buffer_linhas = []
     buffer_processos = []
     cpus_logicas = psutil.cpu_count(logical=True)
+    limite_cpu_processo = (
+        100.0 * cpus_logicas
+        if cpus_logicas is not None and cpus_logicas > 0
+        else None
+    )
     io_disco_anterior = None
     instante_disco_anterior = None
     if flags_monitoramento.get("DISCO", False):
@@ -372,7 +377,9 @@ def leitura():
                         cpu_processo = 0.0
                 else:
                     cpu_processo = processo.cpu_percent(interval=None)
-                cpu_processo = max(0.0, min(100.0, round(float(cpu_processo), 2)))
+                cpu_processo = max(0.0, round(float(cpu_processo), 2))
+                if limite_cpu_processo is not None:
+                    cpu_processo = min(cpu_processo, limite_cpu_processo)
                 memoria_processo = processo.memory_info().rss
 
                 try:
