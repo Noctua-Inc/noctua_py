@@ -70,7 +70,7 @@ def criar_gatilhos_lambda():
     pendentes = []
     for camada, arn, regras in (
         ("01-bronze", arns[bronze], (("bronze", ".csv"),)),
-        ("02-silver", arns[silver], (("historico", "_historico.csv"), ("processos", "_silver.csv"))),
+        ("02-silver", arns[silver], (("silver", ".csv"),)),
     ):
         prefixo = f"{nome_empresa}/{camada}/{HOSTNAMELOCAL}/"
         for tipo, sufixo in regras:
